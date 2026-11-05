@@ -18,7 +18,7 @@ def test_beispiel_kunde():
 
 
 def test_beispiel_privatkunde():
-    """Testet das vorgegebene Beispiel für Privatkunde."""
+    """Testet das vorgegebene Beispiel für Privatkunde."""  
     anna = Privatkunde(
         1001, "Anna Müller", "anna@example.com", 1995,
         stammkunde=True

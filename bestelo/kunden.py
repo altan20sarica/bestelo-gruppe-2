@@ -161,10 +161,16 @@ class Geschaeftskunde(Kunde):
 
     @ust_id.setter
     def ust_id(self, wert: str) -> None:
-        """Setzt die Umsatzsteuer-ID, der nicht leer sein darf"""
-        if not isinstance(wert, str) or not wert.strip():
-            raise ValueError("USt-ID darf nicht leer sein")
-        self._ust_id = wert.strip()
+        """Setzt die Umsatzsteuer-ID"""
+        if not self.ist_gueltige_ust_id(wert):
+            raise ValueError("Umsatzsteuer-ID muss mit 'DE' beginnen und danach 9 Ziffern enthalten")
+        self._ust_id = wert
+
+    @staticmethod
+    def ist_gueltige_ust_id(ust_id: str) -> bool:
+        """Entfernt Leerzeichen, wandelt in Großbuchstaben um und prüft, ob die Umsatzsteuer-ID mit 'DE' beginnt und danach 9 Ziffern enthält"""
+        ust_id = ust_id.strip().upper()
+        return isinstance(ust_id, str) and ust_id.startswith("DE") and ust_id[2:].isdigit() and len(ust_id) == 11
 
     @property
     def zahlungsziehl_tage(self) -> int:
