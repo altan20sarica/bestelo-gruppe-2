@@ -4,11 +4,10 @@ Klasse Produkt inkl. CSV-Import → Person 3 (Abschnitt 5.3)
 Die Produktdatei gehört nach bestelo/daten/produkte.csv.
 """
 
+"""5.3 PERSON 3 """
 
-# ### 5.3 PERSON 3 ###
+
 class Produkt:
-    """1. Konstanten für die Kategorien und Steuersätze"""
-
 
     KATEGORIEN = (
         "Lebensmittel",
@@ -25,54 +24,40 @@ class Produkt:
 
     """ 2. __init__-Methode, die die Attribute der Klasse initialisiert """
 
-
     def __init__(self, artikelnummer, bezeichnung, nettopreis, kategorie="Sonstiges"):
-     # Hier ist die Prüfung in __init__ notwendig, da die Artikelnummer nur einmalig beim Erstellen des Objekts gesetzt werden kann.
-     # Also kann es direkt zugewiesen werden, da kein Setter existiert.
+
         if (
             not isinstance(artikelnummer, str)
-            or not artikelnummer.startswith(
-                "P-"
-        )  # überprüft, ob die Artikelnummer mit "P-" beginnt
-        or len(artikelnummer)
-            != 6  # überprüft, ob die Länge der Artikelnummer genau 6 Zeichen beträgt
-        or not artikelnummer[
-            2:
-        ].isdigit()  # überprüft, ob die restlichen Zeichen der Artikelnummer (ab dem 3. Zeichen) nur aus Ziffern bestehen
+            or not artikelnummer.startswith("P-")
+            or len(artikelnummer) != 6
+            or not artikelnummer[2:].isdigit()
         ):
             raise ValueError(
-            "Artikelnummer muss mit 'P-' beginnen und danach nur Ziffern enthalten."
-        )
+                "Artikelnummer muss mit 'P-' beginnen und danach nur Ziffern enthalten."
+            )
         self.bezeichnung = bezeichnung
         self.nettopreis = nettopreis
         self.kategorie = kategorie
         self._artikelnummer = artikelnummer
 
-
     """ 3. Property-Methoden für die Attribute der Klasse, um die Validierung und Formatierung der Werte zu gewährleisten """
-
 
     @property
     def bezeichnung(self) -> str:
-        return (
-            self._bezeichnung
-        )  # _bezeichnung ist ein privates Attribut, das nur innerhalb der Klasse verwendet werden sollte
+        return self._bezeichnung
 
+    """ _bezeichnung ist ein privates Attribut, das nur innerhalb der Klasse verwendet werden sollte """
 
     @bezeichnung.setter
     def bezeichnung(self, wert) -> None:
-        leerzeichen = wert.strip()  # Entfernt führende und nachgestellte Leerzeichen
-        if (
-            leerzeichen == ""
-        ):  # Wenn die Bezeichnung nach dem Entfernen der Leerzeichen leer ist, wird eine ValueError ausgelöst
+        leerzeichen = wert.strip()
+        if leerzeichen == "":
             raise ValueError("Bezeichnung darf nicht leer sein.")
         self._bezeichnung = leerzeichen
-
 
     @property
     def nettopreis(self) -> float:
         return self._nettopreis
-
 
     @nettopreis.setter
     def nettopreis(self, wert):
@@ -81,79 +66,56 @@ class Produkt:
             raise ValueError("Nettopreis darf nicht null oder negativ sein.")
         self._nettopreis = round(wert, 2)
 
-
     @property
     def kategorie(self) -> str:
         return self._kategorie
 
-
     @kategorie.setter
     def kategorie(self, wert) -> None:
-        if wert not in self.KATEGORIEN:  # hier wird überprüft, ob die Kategorie gültig ist
-            raise ValueError(
-                f"{wert} ist keine gültige Kategorie."
-            )  # Wenn die Kategorie ungültig ist, wird eine ValueError ausgelöst
+        if wert not in self.KATEGORIEN:
+            raise ValueError(f"{wert} ist keine gültige Kategorie.")
         self._kategorie = wert
 
-
     @property
-    def artikelnummer(
-        self,
-    ) -> (
-        int
-    ):  # Getter-Methode für das Attribut artikelnummer das nur gelesen werden kann, da es keine Setter-Methode gibt
+    def artikelnummer(self) -> str:
         return self._artikelnummer
-
 
     @property
     def mwst_satz(self) -> float:
-        if (
-            self.kategorie in self.ERMAESSIGTE_KATEGORIEN
-        ):  # hier wird überprüft, ob die Kategorie des Produkts in der Liste der ermäßigten Kategorien enthalten ist
-            return (
-                self.MWST_ERMAESSIGT
-            )  # Wenn ja, wird der ermäßigte Steuersatz zurückgegeben
+        if self.kategorie in self.ERMAESSIGTE_KATEGORIEN:
+            return self.MWST_ERMAESSIGT
         else:
-            return (
-                self.MWST_REGULAER
-            )  # Wenn nein, wird der reguläre Steuersatz zurückgegeben
-
+            return self.MWST_REGULAER
 
     @property
     def bruttopreis(self) -> float:
         return round(self.nettopreis * (1 + self.mwst_satz), 2)
 
-
     def __str__(self) -> str:
-        return f"{self.artikelnummer} {self.bezeichnung} – {self.nettopreis:.2f} € netto"
-
+        return (
+            f"{self.artikelnummer} {self.bezeichnung} – {self.nettopreis:.2f} € netto"
+        )
 
     def __repr__(self) -> str:
         return f"Produkt({self.artikelnummer!r}, {self.bezeichnung!r}, {self.nettopreis!r}, {self.kategorie!r})"
 
-        # !r macht, dass die Werte in der Repräsentation in Anführungszeichen gesetzt werden, um anzuzeigen, dass es sich um Strings handelt.
-
+    """ !r macht, dass die Werte in der Repräsentation in Anführungszeichen gesetzt werden, um anzuzeigen, dass es sich um Strings handelt """
 
     def __eq__(self, other) -> bool:
-        if not isinstance(
-            other, Produkt
-        ):  # isinstance() ist eine Python-Funktion, mit der man überprüfen kann, ob eine Variable einen bestimmten Datentyp hat. (Bool: True/False)
+        if not isinstance(other, Produkt):
             return NotImplemented
 
         return self.artikelnummer == other.artikelnummer
 
+    """ isinstance() ist eine Python-Funktion, mit der man überprüfen kann, ob eine Variable einen bestimmten Datentyp hat. (Bool: True/False) """
 
-    def __lt__(
-        self, other
-    ):  # __lt__ bedeutet less than (kleiner als) nettopreis < other nettopreis
+    def __lt__(self, other):
         if not isinstance(other, Produkt):
             return NotImplemented
 
         return self.nettopreis < other.nettopreis
 
-
     """ aus_csv_zeile(zeile) """
-
 
     @classmethod
     def aus_csv_zeile(cls, zeile):
@@ -161,26 +123,26 @@ class Produkt:
 
         artikelnummer, bezeichnung, preis, kategorie = zeile.split(";")
         return cls(artikelnummer, bezeichnung, float(preis), kategorie)
-        # float(preis) wandelt den Preis von einem String in eine Kommazahl um.
-        # cls(...) dagegen erstellt eine neue Instanz der Klasse.
-        # self ist die Referenz auf ein bereits vorhandenes Objekt.
 
+    """ cls(...) dagegen erstellt eine neue Instanz der Klasse """
+    """ self ist die Referenz auf ein bereits vorhandenes Objekt """
 
-
+    @classmethod
+    def aus_csv(cls, pfad):
+        return cls.aus_csv_datei(pfad)
 
     """ aus_csv_datei(pfad) """
-
 
     @classmethod
     def aus_csv_datei(cls, pfad):
         produkte = []
 
-        with open(pfad, "r", encoding="utf-8") as datei:  # "r"
+        with open(pfad, "r", encoding="utf-8") as datei:
 
-            zeilen = datei.readlines()  # readlines() → liest alle Zeilen in eine Liste.
+            zeilen = datei.readlines()
 
-            for zeile in zeilen[1:]:  # zeilen ab 0 1 bis Ende überspringt die Kopfzeile
-                if zeile.strip():  # aktuelle Zeile überprüfen ob leer Zeile gibt
-                    produkt = cls.aus_csv_zeile(zeile)
-                    produkte.append(produkt)  # fügt das produkt der Liste hinzu produkte []
+        for zeile in zeilen[1:]:
+            if zeile.strip():
+                produkt = cls.aus_csv_zeile(zeile)
+                produkte.append(produkt)
         return produkte
