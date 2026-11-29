@@ -1,5 +1,4 @@
 
-
 class BesteloError(Exception):
     """Base class for all exceptions raised by Bestelo."""
 
@@ -43,23 +42,5 @@ class DatenfehlerError(BesteloError):
    
         
         
-        
-# fehler = KundeNichtGefundenError(4711)
-# print(str(fehler))  
-# print (fehler.kundennummer) 
-
-# fehler = KundeExistiertBereitsError(1001)
-# print(str(fehler))
-# print(fehler.kundennummer)
-        
-# fehler = ProduktNichtGefundenError("P-9999")
-# print(str(fehler))  
-# print(fehler.artikelnummer)
-        
-# fehler = BestellstatusError("B-0003", "Bestellung ist nicht mehr offen")
-# print(str(fehler))
-
-# fehler = ZahlungAbgelehntError("Kreditkarte wurde abgelehnt")
-# print(str(fehler))
 
         
