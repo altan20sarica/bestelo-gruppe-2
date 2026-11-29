@@ -2,6 +2,7 @@ import pytest
 from bestelo.bestellungen import Bestellung, Bestellposition  # Import anpassen
 from bestelo.produkte import Produkt
 from bestelo.kunden import Kunde
+from bestelo.fehler import BestellstatusError
 
 @pytest.fixture
 def kaffee():
@@ -69,7 +70,7 @@ def test_hinzufuegen_nach_abschliessen(kunde, kaffee):
     best = Bestellung(kunde)
     best.hinzufuegen(kaffee, 1)
     best.abschliessen()
-    with pytest.raises(ValueError):
+    with pytest.raises(BestellstatusError):
         best.hinzufuegen(kaffee, 1)
 
 
