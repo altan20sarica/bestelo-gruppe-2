@@ -106,9 +106,17 @@ class Produkt:
             return NotImplemented
 
         return self.artikelnummer == other.artikelnummer
-
+       
     """ isinstance() ist eine Python-Funktion, mit der man überprüfen kann, ob eine Variable einen bestimmten Datentyp hat. (Bool: True/False) """
 
+    def __hash__(self) -> int:
+        return hash(self.artikelnummer)
+    
+    """ __eq__ erkennt sie als gleich. (p1 == p2)
+        __hash__ liefert denselben Hashwert. (hash(p1) == hash(p2))
+        set() speichert gleiche Elemente nur einmal. (len({p1, p2})
+    """
+    
     def __lt__(self, other):
         if not isinstance(other, Produkt):
             return NotImplemented
