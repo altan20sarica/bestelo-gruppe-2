@@ -1,7 +1,8 @@
 from pathlib import Path 
 import json
 from bestelo.kunden import Kunde, Privatkunde, Geschaeftskunde, Verein
-from bestelo.fehler import DatenfehlerError, KundenichtGefundenError
+from bestelo.fehler import DatenfehlerError, KundeNichtGefundenError,KundeExistiertBereitsError,ProduktNichtGefundenError
+from bestelo.produkte import Produkt
 
 KUNDENTYPEN = {"Privatkunde": Privatkunde,
                "Geschaeftskunde": Geschaeftskunde,
@@ -59,14 +60,36 @@ class KundenRepository
     def laden(self):
         if not self._pfad.exists():
             return 0
-        with open(self._pfad, "r", encoding="utf-8") as datei:
-            daten = json.load(datei)
         try:
-            return json.load
+            with open(self._pfad, "r", encoding="utf-8") as datei:
+                daten = json.load(datei)
+            kunden = [kunde_aus_dict(kunde) for kunde in daten]  
+        except (json.JSONDecodeError,KeyError,TypeError,ValueError) as fehler:
+            raise DatenfehlerError ("Datei ist beschaedigt") from fehler
+        for kunde in kunden:
+            self.hinzufuegen(kunde)
+        return len(kunden)
+
+class Sortiment:
+    def __init__(self,produkte):
+        self._produkte = {produkt.artikelnummer: produkt for produkt in produkte }
+
+    @classmethod
+    def aus_csv(cls,pfad):
+        return cls(Produkt.aus_csv_datei(pfad))
+
+    def holen(self,artikelnummer):
+        try:
+            return self._produkte[artikelnummer]
         except KeyError as fehler:
-            raise JSONDecodeError
-            return  
-        for eintrag in daten:
-            self.hinzufuegen(kunde_aus_dict(eintrag))
-        return len(daten)     
+            raise ProduktNichtGefundenError(artikelnummer) from fehler
+
+    def alle(self):
+        return [self._produkte[nr] for nr in sorted(self._produkte)]
+
+    def __len__(self):
+        return len(self._produkte)
+
+    def __iter__(self):
+        return iter(self._produkte.values())              
                      
