@@ -22,6 +22,14 @@ class Kunde:
         self.name = name
         self.email = email
 
+    def als_dict(self):
+        return {
+            "typ": type(self).__name__,
+            "kundennummer": self.kundennummer,
+            "name": self.name,
+            "email": self.email,
+        }
+
     @property
     def kundennummer(self) -> int:
         """Gibt unveränderbare/nur lesbare Kundennummer zurück"""
@@ -93,6 +101,12 @@ class Privatkunde(Kunde):
         super().__init__(kundennummer, name, email)
         self.geburtsjahr = geburtsjahr
         self.stammkunde = stammkunde
+    
+    def als_dict(self):
+        return super().als_dict() | {
+            "geburtsjahr": self.geburtsjahr,
+            "stammkunde": self.stammkunde,
+        }
 
     @property
     def geburtsjahr(self) -> int:
@@ -142,17 +156,24 @@ class Geschaeftskunde(Kunde):
         self.ust_id = ust_id
         self.zahlungsziel_tage = zahlungsziel_tage
 
+    def als_dict(self):
+        return super().als_dict() | {
+            "firmenname" : self.firmenname,
+            "ust_id": self.ust_id,
+            "zahlungsziel_tage": self.zahlungsziel_tage,
+        }
+
     @property
     def firmenname(self) -> str:
         """Gibt den Firmennamen zurück"""
-        return self.name
+        return self._firmenname
 
     @firmenname.setter
     def firmenname(self, wert: str) -> None:
         """Setzt den Firmennamen, der nicht leer sein darf"""
         if not isinstance(wert, str) or not wert.strip():
             raise ValueError("Firmenname darf nicht leer sein")
-        self.name = wert.strip()
+        self._firmenname = wert.strip()
     
     @property
     def ust_id(self) -> str:
@@ -211,6 +232,12 @@ class Verein(Kunde):
         super().__init__(kundennummer, name, email)
         self.registernummer = registernummer
         self.gemeinnuetzig = gemeinnuetzig
+
+    def als_dict(self):
+        return super().als_dict() | {
+            "registernummer": self.registernummer,
+            "gemeinnuetzig": self.gemeinnuetzig,
+        }    
 
     @property
     def registernummer(self) -> str:
