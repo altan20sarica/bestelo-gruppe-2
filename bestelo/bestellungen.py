@@ -1,6 +1,6 @@
 
 from bestelo.fehler import BestellstatusError
-
+from bestelo.zahlung import Zahlungsmittel
 """Bestellpositionen und Bestellungen.
 
 Klassen Bestellposition und Bestellung → Person 4 (Abschnitt 5.4)
@@ -134,7 +134,16 @@ class Bestellung:
         return (f"Bestellung {self.bestellnummer} ({self.status}) für "
                 f"{self.kunde}: {len(self)} Position(en), "
                 f"{self.brutto_summe:.2f} € brutto")
-    
-    
+
+    def bezahlen(self, zahlungsmittel: Zahlungsmittel) -> str:
+        """Bezahlt eine abgeschlossene Bestellung mit dem angegebenen Zahlungsmittel."""
+        if self._status != "abgeschlossen":
+            raise BestellstatusError(
+                self.bestellnummer,
+                "Nur abgeschlossene Bestellungen können bezahlt werden",
+            )
+        beleg = zahlungsmittel.bezahlen(self.brutto_summe)
+        self._status = "bezahlt"
+        return beleg
 
         
