@@ -1,10 +1,11 @@
 """Konsolen-Demo: python -m bestelo   → Person 5 (Abschnitt 5.5)"""
 
-
+import tempfile
 from pathlib import Path
 from bestelo.bestellungen import Bestellung
 from bestelo.kunden import Geschaeftskunde, Privatkunde, Verein
 from bestelo.produkte import Produkt
+from bestelo.repository import KundenRepository
 
 """Pfad zur CSV-Datei"""
 CSV_PFAD = Path(__file__).parent / "daten" / "produkte.csv"
@@ -66,7 +67,20 @@ def main() -> None:
     
     """Kurze Zusammenfassung für Bestellung 2 ausgeben"""
     anzahl = len(bestellung2.positionen)
-    print(f"Bestellung B-0002 (offen) für SV Mustersstadt: {anzahl} Position(en), 75.97 € brutto")
+    print(f"Bestellung B-0002 (offen) für SV Musterstadt: {anzahl} Position(en), 75.97 € brutto")
+
+    with tempfile.TemporaryDirectory() as ordner:
+        pfad = Path(ordner) /"kunden.json"
+        repo = KundenRepository(pfad)
+        repo.hinzufuegen(kunde1)  
+        repo.hinzufuegen(kunde2)
+        repo.hinzufuegen(kunde3)
+        repo.sichern()
+
+        neu = KundenRepository(pfad)
+        anzahl = neu.laden()
+        print(anzahl, "Kunden gespeichert und wieder geladen")
+        print(repr(neu.holen(1002)))
 
 
 if __name__ == "__main__":

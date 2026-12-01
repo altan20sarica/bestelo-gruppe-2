@@ -95,8 +95,9 @@ class Bestellung:
     def abschliessen (self) -> None: 
         """Schließt die Bestellung ab. Wirft BestellstatusError aus wenn keine Poitionen vorhanden sind"""
         if len(self.positionen) == 0:
-            raise ValueError("Bestellung hat keine position")
-        self._status ="abgeschlossen"   
+            raise BestellstatusError(self.bestellnummer, "Bestellung hat keine position")
+        
+        self._status = "abgeschlossen"
              
     def __len__(self) -> int: 
         """Gibt die Anzahl an Positionen zurück"""

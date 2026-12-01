@@ -62,7 +62,7 @@ def test_bestellnummern_fortlaufend(kunde):
 
 # 5. Abschließen
 def test_leere_bestellung_abschliessen(kunde):
-    with pytest.raises(ValueError):
+    with pytest.raises(BestellstatusError):
         Bestellung(kunde).abschliessen()
 
 
@@ -70,6 +70,7 @@ def test_hinzufuegen_nach_abschliessen(kunde, kaffee):
     best = Bestellung(kunde)
     best.hinzufuegen(kaffee, 1)
     best.abschliessen()
+    assert best.status == "abgeschlossen"
     with pytest.raises(BestellstatusError):
         best.hinzufuegen(kaffee, 1)
 
