@@ -159,7 +159,7 @@ classDiagram
 
 - Branche: Bürobedarf und Büroausstattung
 - Features: - Filter nach Kategorie und Preis 
-            - Lagerbestand anzeigen und bei einer Bestellung aktualisieren 
+            - ### Lagerbestand anzeigen und bei einer Bestellung aktualisieren ###
             - Bestellbestätigung ausgeben
 
 ## KI- Log
