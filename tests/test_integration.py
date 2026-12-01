@@ -2,7 +2,7 @@ import pytest
 
 from bestelo.__main__ import CSV_PFAD, main
 
-def test_demo_phase2(capsys: pytest.CaptureFixture[str]) -> Npne:
+def test_demo_phase2(capsys: pytest.CaptureFixture[str]) -> None:
     echte_kundendatei = CSV_PFAD.with_name("kunden.json")
     vorher = echte_kundendatei.read_bytes()
     
