@@ -34,6 +34,19 @@ uvicorn bestelo.api:app --reload
 Dann http://127.0.0.1:8000/ im Browser öffnen
 Server mit STRG + C stoppen
 
+## WEB-API
+
+| Methode   | Endpunkt                          | Erfolg    | Fehler    |
+|---        |---                                |---        |---        |
+| GET       | `/produkte`                       | 200 · Produkte mit Artikelnummer, Bezeichnung, Kategorie, Netto- und Bruttopreis | |
+| GET       | `/kunden`                         | 200 · Kundenliste | |
+| GET       | `/kunden/{kundennummer}`          | 200 · Kundendaten | 404 · Kunde unbekannt |
+| POST      | `/kunden`                         | 201 · Privatkunde angelegt und gespeichert | 409 · Nummer vergeben, 422 · Eingabe ungültig |
+| POST      | `/bestellungen`                   | 201 · Bestellung über Warenkorb angelegt und abgeschlossen | 404 · Kunde oder Produkt unbekannt, 422 · Eingabe ungültig |
+| GET       | `/bestellungen/{bestellnummer}`   | 200 · Bestellung mit Positionen und Summen | 404 · Bestellung unbekannt |
+
+Die API speichert neue Privatkunden in `bestelo/daten/kunden.json`.
+
 ## UML-Klassendiagramm
 
 ```mermaid
@@ -148,3 +161,5 @@ classDiagram
 - Features: - Filter nach Kategorie und Preis 
             - Lagerbestand anzeigen und bei einer Bestellung aktualisieren 
             - Bestellbestätigung ausgeben
+
+## KI- Log
