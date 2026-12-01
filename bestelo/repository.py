@@ -18,7 +18,7 @@ def kunde_aus_dict(daten):
    return klasse(**kopie)    
 
 
-class KundenRepository
+class KundenRepository:
 
     def __init__(self, pfad):
         self._pfad = Path(pfad)
