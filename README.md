@@ -3,19 +3,19 @@
 > Allgemeines Shopsystem in Python · Programmieren 2 (BW220) · HWG Ludwigshafen
 > Die Aufgabenbeschreibung finden Sie auf OLAT.
 
-Ein Satz zu Ihrem Projekt: Bestelo ist ein Konsolen-basiertes Bestellsystem, das es ermöglicht, Produkte aus einer CSV-Datei zu laden, verschiedene Kundentypen (Privatkunden, Geschäftskunden, Vereine) mit individuellen Rabatten zu verwalten und Bestellungen inklusive vollständigem Rechnungsdruck (Netto, Rabatt, MwSt., Brutto) abzuwickeln.
+Ein Satz zum Projekt: Bestelo ist ein Bestellsystem in Python mit Konsolen-Demo und HTTP-API, welches das Sortiment aus einer CSV-Datei erhält. Die Fachklassen verwalten Privatkunden, Geschäftskunden und Vereine, berechnen Rabatte und Mehrwertsteuer und wickeln Bestellungen mit Warenkorb und Zahlung ab.
 
 
 
 ## Team
 
-| Name | GitHub-Name | Rolle | Eigene Klassen / Dateien |
+| Name | GitHub-Name | Rolle in Phase 2 | Eigene Klassen / Dateien |
 |------|-------------|-------|--------------------------|
-| Altan Sarica      | @altan20sarica    | 1 · Teamleitung | `Kunde`, `Privatkunde` |
-| Yakub Karakaya    | @yakubtaha-ai     | 2      | `Geschaeftskunde`, `Verein` |
-| Mohammadmahdi Zandian | @Mehdixx007   | 3      | `Produkt`, `daten/produkte.csv` |
-| Umutcan Yesil     | @Umutcanyesil     | 4      | `Bestellposition`, `Bestellung` |
-| Yunus Apaydin     | @yunus0280        | 5      | Demo, README, UML, Integrationstest |
+| Altan Sarica      | @altan20sarica    | 5 · Teamleitung | Web-API, Abhängigkeiten, README, UML und Integration |
+| Yakub Karakaya    | @yakubtaha-ai     | 2      | Zahlungsmittel und Bezahlung der Bestellung |
+| Mohammadmahdi Zandian | @Mehdixx007   | 3      | Fehlerklassen, Warenkorb und Produkt-Hash |
+| Umutcan Yesil     | @Umutcanyesil     | 4      | Repository, Kundendatei, als_dict() und Konsolen-Demo |
+| Yunus Apaydin     | @yunus0280        | 1      | Rabattregeln und Einbindung in die Bestellung |
 
 (Teamleitung bitte markieren.)
 
@@ -25,9 +25,14 @@ Im obersten Projektordner:
 
 ```bash
 python -m pip install pytest   # einmalig
+python -m pip install -r requirements.txt # einmalig
 python -m pytest               # alle Tests ausführen
 python -m bestelo              # Konsolen-Demo starten
+uvicorn bestelo.api:app --reload
 ```
+
+Dann http://127.0.0.1:8000/ im Browser öffnen
+Server mit STRG + C stoppen
 
 ## UML-Klassendiagramm
 
@@ -131,6 +136,9 @@ classDiagram
     Bestellung "1" *-- "0..*" Bestellposition : positionen
 ```
 
+### Rabatt und Zahlung UML (noch auf person 1 warten)
+```mermaid
+```
 
 
 
