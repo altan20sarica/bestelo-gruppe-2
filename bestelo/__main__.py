@@ -67,7 +67,7 @@ def main() -> None:
     
     """Kurze Zusammenfassung für Bestellung 2 ausgeben"""
     anzahl = len(bestellung2.positionen)
-    print(f"Bestellung B-0002 (offen) für SV Mustersstadt: {anzahl} Position(en), 75.97 € brutto")
+    print(f"Bestellung B-0002 (offen) für SV Musterstadt: {anzahl} Position(en), 75.97 € brutto")
 
     with tempfile.TemporaryDirectory() as ordner:
         pfad = Path(ordner) /"kunden.json"

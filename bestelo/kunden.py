@@ -194,16 +194,16 @@ class Geschaeftskunde(Kunde):
         return isinstance(ust_id, str) and ust_id.startswith("DE") and ust_id[2:].isdigit() and len(ust_id) == 11
 
     @property
-    def zahlungsziehl_tage(self) -> int:
+    def zahlungsziel_tage(self) -> int:
         """Gibt das Zahlungsziel in Tagen zurück"""
         return self._zahlungsziehl_tage
 
-    @zahlungsziehl_tage.setter
+    @zahlungsziel_tage.setter
     def zahlungsziehl_tage(self, wert: int) -> None:
         """Prüft und setzt Zahlungsziel"""
         if not self.ist_gueltiges_zahlungsziel(wert):
             raise ValueError("Zahlungsziel muss zwischen 0 und 60 Tagen liegen")
-        self._zahlungsziehl_tage = wert
+        self._zahlungsziel_tage = wert
 
     @staticmethod
     def ist_gueltiges_zahlungsziel(zahlungsziel: int) -> bool:
