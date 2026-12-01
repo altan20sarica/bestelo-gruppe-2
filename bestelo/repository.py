@@ -1,6 +1,6 @@
 from pathlib import Path 
 import json
-from bestelo.kunden import Kunde, Privatkunde, Geschaeftskunde, Verein
+from bestelo.kunden import Privatkunde, Geschaeftskunde, Verein
 from bestelo.fehler import DatenfehlerError, KundeNichtGefundenError,KundeExistiertBereitsError,ProduktNichtGefundenError
 from bestelo.produkte import Produkt
 
@@ -14,7 +14,7 @@ def kunde_aus_dict(daten):
    try:
        klasse = KUNDENTYPEN[typename]
    except KeyError as fehler:
-       raise DatenFehlerError(f"Unbekannter Kundentyp: {typename}") from fehler
+       raise DatenfehlerError(f"Unbekannter Kundentyp: {typename}") from fehler
    return klasse(**kopie)    
 
 
@@ -22,14 +22,14 @@ class KundenRepository:
 
     def __init__(self, pfad):
         self._pfad = Path(pfad)
-        self._kunden = {}
+        self._kunden = {} #leeres dictionary um später speichern zu können
 
     
-    def hinzufuegen(self, kunde):
+    def hinzufuegen(self, kunde): # fügt kunden hinzu und überprüft ob dieser schon existiert 
         testnummer = kunde.kundennummer  
         if testnummer in self._kunden:
-           raise KundeExistiertBereitsError(testnummer)
-        self._kunden[testnummer] = kunde
+           raise KundeExistiertBereitsError(testnummer) #wenn kunde existiert gibt es eine fehlermeldung heraus
+        self._kunden[testnummer] = kunde 
 
     def holen(self, kundennummer):
         try:
@@ -37,17 +37,17 @@ class KundenRepository:
         except KeyError as fehler:
             raise KundeNichtGefundenError(kundennummer) from fehler
 
-    def alle(self):
-        return [self._kunden[nr] for nr in sorted(self._kunden)]
+    def alle(self) ->list:
+        return [self._kunden[nr] for nr in sorted(self._kunden)] #gibt kunden sortiert aus
 
-    def naechste_kundennummer(self):
+    def naechste_kundennummer(self) ->int:
         if self._kunden == {}:
             return 1000
         else:      
             return max(self._kunden)+1    
 
-    def __len__(self):
-        return len(self._kunden)
+    def __len__(self) -> int:
+        return len(self._kunden) # gibt anzahl der Kunden/länge der liste aus
 
     def __contains__(self, kundennummer):
         return kundennummer in self._kunden
@@ -57,7 +57,7 @@ class KundenRepository:
         with open(self._pfad, "w", encoding="utf-8") as datei:
             json.dump(daten, datei, ensure_ascii=False, indent=2) 
     
-    def laden(self):
+    def laden(self) ->int:
         if not self._pfad.exists():
             return 0
         try:
@@ -85,11 +85,11 @@ class Sortiment:
             raise ProduktNichtGefundenError(artikelnummer) from fehler
 
     def alle(self):
-        return [self._produkte[nr] for nr in sorted(self._produkte)]
-
-    def __len__(self):
-        return len(self._produkte)
+        return [self._produkte[nr] for nr in sorted(self._produkte)] #gibt Produkte nach artikelnummer sortiert
+                                                                     #aus   
+    def __len__(self) ->int:
+        return len(self._produkte) #gibt anzahl der  Produkte im Sortiment aus
 
     def __iter__(self):
-        return iter(self._produkte.values())              
+        return iter(self._produkte.values()) #iteriert über alle Produkte im Sortiment               
                      
