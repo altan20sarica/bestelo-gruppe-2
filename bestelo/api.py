@@ -26,6 +26,7 @@ bestellungen: dict[str, Bestellung] = {}
 _sperre = Lock()
 
 class PrivatkundeEingabe(BaseModel):
+    """Beschreibt Eingabedaten für einen neuen Privatkunden"""
     kundennummer: int = Field(ge=1000)
     name: str = Field(min_length=1)
     email: str
@@ -34,15 +35,18 @@ class PrivatkundeEingabe(BaseModel):
 
 
 class PositionEingabe(BaseModel):
+    """Beschreibt Artikelnummer und Menge einer Bestellung"""
     artikelnummer: str
     menge: int = Field(ge=1)
 
 
 class BestellungEingabe(BaseModel):
+    """Kundennummer und mindestens eine Bestellposition erfassen"""
     kundennummer: int = Field(ge=1000)
     positionen: list[PositionEingabe] = Field(min_length=1)
 
 def bestellung_als_dict(bestellung: Bestellung) -> dict:
+    """Bestelldaten und Beträge für API antwort vorbereiten"""
     return {
         "bestellnummer": bestellung.bestellnummer,
         "kundennummer": bestellung.kunde.kundennummer,
@@ -65,6 +69,7 @@ def bestellung_als_dict(bestellung: Bestellung) -> dict:
 
 @app.get("/produkte")
 def produkte_auflisten() -> list[dict]:
+    """Gibt Sortiment mit Netto und Bruttopreis zurück"""
     return [
         {
             "artikelnummer": produkt.artikelnummer,
@@ -78,12 +83,14 @@ def produkte_auflisten() -> list[dict]:
 
 @app.get("/kunden")
 def kunden_auflisten() -> list[dict]:
+    """Alle Kunden aus dem repository als liste zurück geben"""
     with _sperre:
         return [kunde.als_dict() for kunde in kunden.alle()]
 
 
 @app.get("/kunden/{kundennummer}", responses={404: {"description": "Kunde unbekannt"}})
 def kunde_holen(kundennummer: int) -> dict:
+    """Kunde anhand Kundennummer suchen"""
     try:
         with _sperre:
             return kunden.holen(kundennummer).als_dict()
@@ -93,6 +100,7 @@ def kunde_holen(kundennummer: int) -> dict:
 
 @app.post("/kunden", status_code=201, responses={409: {"description": "Nummer vergeben"}})
 def kunde_anlegen(eingabe: PrivatkundeEingabe) -> dict:
+    """Privatkunden anlegen und speichern im kundenrepository"""
     try:
         kunde = Privatkunde(**eingabe.model_dump())
     except ValueError as fehler:
@@ -121,6 +129,7 @@ def kunde_anlegen(eingabe: PrivatkundeEingabe) -> dict:
     responses={404: {"description": "Kunde oder Produkt unbekannt"}},
 )
 def bestellung_anlegen(eingabe: BestellungEingabe) -> dict:
+    """Bestellung erstellen aus dem warenkorb und abschliesßt diese ab"""
     try:
         with _sperre:
             kunde = kunden.holen(eingabe.kundennummer)
@@ -145,6 +154,7 @@ def bestellung_anlegen(eingabe: BestellungEingabe) -> dict:
     responses={404: {"description": "Bestellung unbekannt"}},
 )
 def bestellung_holen(bestellnummer: str) -> dict:
+    """Bestellung zur angegebenen Bestellnummer zurückgeben"""
     try:
         bestellung = bestellungen[bestellnummer]
     except KeyError as fehler:
