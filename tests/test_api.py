@@ -11,6 +11,7 @@ from bestelo.repository import KundenRepository
 
 @pytest.fixture
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    """Testclient mit eigenem Kunden-repository und Bestellzähler einrichten"""
     repo = KundenRepository(tmp_path / "kunden.json")
     repo.hinzufuegen(
         Privatkunde(1001, "Anna Müller", "anna@example.com", 1995, stammkunde=True)
@@ -41,6 +42,7 @@ NEUER_KUNDE = {
 }
 
 def test_produkte(client: TestClient) -> None:
+    """Anzahl der Produkte und die Daten des ersten Produkts prüfen"""
     antwort = client.get("/produkte")
     assert antwort.status_code == 200
     produkte = antwort.json()
@@ -54,6 +56,7 @@ def test_produkte(client: TestClient) -> None:
     }
 
 def test_kunde_holen(client: TestClient) -> None:
+    """Abruf eines bekannten und unbekannten Kunden prüfen"""
     antwort = client.get("/kunden/1002")
     assert antwort.status_code == 200
     assert antwort.json()["firmenname"] == "Schmidt IT GmbH"
@@ -63,6 +66,7 @@ def test_kunde_holen(client: TestClient) -> None:
     assert antwort.json() == {"detail": "Kunde 4711 nicht gefunden"}
 
 def test_kunde_anlegen_und_speichern(client: TestClient, tmp_path: Path) -> None:
+    """Prüfen ob Kunde gespeichert ist und doppelte Nummern abgelegt werden"""
     vorher = client.get("/kunden")
     assert vorher.status_code == 200
     assert len(vorher.json()) == 2
@@ -89,6 +93,7 @@ def test_kunde_anlegen_und_speichern(client: TestClient, tmp_path: Path) -> None
 def test_kunde_fachlich_ungueltig(
     client: TestClient, tmp_path: Path, feld: str, wert: str | int
 ) -> None:
+    """Prüft dass ungültige Email Adressen oder Geburtsjahre mit HTTP 422 abgewiesen werden"""
     antwort = client.post("/kunden", json={**NEUER_KUNDE, feld: wert})
     assert antwort.status_code == 422
     assert isinstance(antwort.json()["detail"], str)
@@ -96,6 +101,7 @@ def test_kunde_fachlich_ungueltig(
     assert len(client.get("/kunden").json()) == 2
 
 def test_kunde_falsche_form(client: TestClient) -> None:
+    """HTTP 422 prüfen bei fehlendem Geburtsjahr oder zu kleiner Kundennummer"""
     ohne_geburtsjahr = NEUER_KUNDE.copy()
     del ohne_geburtsjahr["geburtsjahr"]
     for daten in (ohne_geburtsjahr, {**NEUER_KUNDE, "kundennummer": 12}):
@@ -105,6 +111,7 @@ def test_kunde_falsche_form(client: TestClient) -> None:
 
 
 def test_bestellung_anlegen_und_abrufen(client: TestClient) -> None:
+    """Anlegen und Abrufen der Beispielbestellung mit 79,66€ brutto prüfen"""
     antwort = client.post(
         "/bestellungen", json={"kundennummer": 1002, "positionen": BEISPIELPOSITIONEN}
     )
@@ -152,6 +159,7 @@ def test_bestellung_anlegen_und_abrufen(client: TestClient) -> None:
 def test_bestellung_ungueltig(
     client: TestClient, nummer: int, positionen: list[dict], status_code: int
 ) -> None:
+    """Fehlercodes bei ungültigen Bestelklungen prüfen und dass keine Bestellung entsteht"""
     antwort = client.post(
         "/bestellungen", json={"kundennummer": nummer, "positionen": positionen}
     )
