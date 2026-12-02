@@ -1,6 +1,3 @@
-
-from bestelo.fehler import BestellstatusError
-from bestelo.zahlung import Zahlungsmittel
 """Bestellpositionen und Bestellungen.
 
 Klassen Bestellposition und Bestellung → Person 4 (Abschnitt 5.4)
@@ -81,9 +78,9 @@ class Bestellung:
         return list(self._positionen)  # Kopie        
 
     def hinzufuegen (self, produkt, menge = 1) -> None: 
-       """Fügt ein Produkt hinzu oder erhöht die meng. Wirft BestellstatusError, wenn die Bestellung nicht mehr offen ist"""
+       """Fügt ein Produkt hinzu oder erhöht die meng. Wirft Valueerror, wenn die Bestellung nicht mehr offen ist"""
        if self._status != "offen":
-           raise BestellstatusError(self.bestellnummer, "Bestellung ist nicht mehr offen")
+           raise ValueError("Bestellung ist nicht mehr offen")
     
        for pos in self._positionen:
            if pos.produkt == produkt:
@@ -93,11 +90,10 @@ class Bestellung:
        self._positionen.append(Bestellposition(produkt, menge))
 
     def abschliessen (self) -> None: 
-        """Schließt die Bestellung ab. Wirft BestellstatusError aus wenn keine Poitionen vorhanden sind"""
+        """Schließt die Bestellung ab. Wirft ValueError aus wenn keine Poitionen vorhanden sind"""
         if len(self.positionen) == 0:
-            raise BestellstatusError(self.bestellnummer, "Bestellung hat keine position")
-        
-        self._status = "abgeschlossen"
+            raise ValueError("Bestellung hat keine position")
+        self._status ="abgeschlossen"   
              
     def __len__(self) -> int: 
         """Gibt die Anzahl an Positionen zurück"""
@@ -135,7 +131,7 @@ class Bestellung:
         return (f"Bestellung {self.bestellnummer} ({self.status}) für "
                 f"{self.kunde}: {len(self)} Position(en), "
                 f"{self.brutto_summe:.2f} € brutto")
-
+    
     def bezahlen(self, zahlungsmittel: Zahlungsmittel) -> str:
         """Bezahlt eine abgeschlossene Bestellung mit dem angegebenen Zahlungsmittel."""
         if self._status != "abgeschlossen":
@@ -147,4 +143,46 @@ class Bestellung:
         self._status = "bezahlt"
         return beleg
 
-        
+
+    ###
+    from bestelo.rabatte import Rabattregel, KundenRabatt
+
+class Bestellung:
+    _naechste_nummer = 1
+
+    def __init__(self, kunde, rabattregel: Rabattregel | None = None) -> None:
+        """Erstellt eine offene Bestellung; ohne Angabe gilt der Kundenrabatt."""
+        self._kunde = kunde
+        self._positionen = []
+        self._status = "offen"
+        self._rabattregel = rabattregel if rabattregel is not None else KundenRabatt()
+        self._bestellnummer = f"B-{Bestellung._naechste_nummer:04d}"
+        Bestellung._naechste_nummer += 1
+
+
+            @property
+    def stueckzahl(self) -> int:
+        """Gesamtstückzahl über alle Positionen."""
+        return sum(pos.menge for pos in self._positionen)
+
+
+            @property
+    def rabattsatz(self) -> float:
+        """Aktueller Rabattsatz der Bestellung (aus der Rabattregel)."""
+        return self._rabattregel.rabattsatz(self)
+
+    @property
+    def rabatt_betrag(self) -> float:
+        """Rabatt in Euro."""
+        return round(self.netto_summe * self.rabattsatz, 2)
+
+    @property
+    def netto_nach_rabatt(self) -> float:
+        """Nettosumme abzüglich Rabatt."""
+        return round(self.netto_summe - self.rabatt_betrag, 2)
+
+    @property
+    def mwst_betrag(self) -> float:
+        """Mehrwertsteuer aller Positionen, reduziert um den Rabattsatz."""
+        mwst_roh = sum(pos.mwst for pos in self.positionen)
+        return round(mwst_roh * (1 - self.rabattsatz), 2) 
