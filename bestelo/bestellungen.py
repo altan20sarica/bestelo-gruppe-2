@@ -1,3 +1,6 @@
+
+from bestelo.fehler import BestellstatusError
+from bestelo.zahlung import Zahlungsmittel
 """Bestellpositionen und Bestellungen.
 
 Klassen Bestellposition und Bestellung → Person 4 (Abschnitt 5.4)
@@ -78,9 +81,9 @@ class Bestellung:
         return list(self._positionen)  # Kopie        
 
     def hinzufuegen (self, produkt, menge = 1) -> None: 
-       """Fügt ein Produkt hinzu oder erhöht die meng. Wirft Valueerror, wenn die Bestellung nicht mehr offen ist"""
+       """Fügt ein Produkt hinzu oder erhöht die meng. Wirft BestellstatusError, wenn die Bestellung nicht mehr offen ist"""
        if self._status != "offen":
-           raise ValueError("Bestellung ist nicht mehr offen")
+           raise BestellstatusError(self.bestellnummer, "Bestellung ist nicht mehr offen")
     
        for pos in self._positionen:
            if pos.produkt == produkt:
@@ -90,10 +93,11 @@ class Bestellung:
        self._positionen.append(Bestellposition(produkt, menge))
 
     def abschliessen (self) -> None: 
-        """Schließt die Bestellung ab. Wirft ValueError aus wenn keine Poitionen vorhanden sind"""
+        """Schließt die Bestellung ab. Wirft BestellstatusError aus wenn keine Poitionen vorhanden sind"""
         if len(self.positionen) == 0:
-            raise ValueError("Bestellung hat keine position")
-        self._status ="abgeschlossen"   
+            raise BestellstatusError(self.bestellnummer, "Bestellung hat keine position")
+        
+        self._status = "abgeschlossen"
              
     def __len__(self) -> int: 
         """Gibt die Anzahl an Positionen zurück"""
@@ -131,7 +135,16 @@ class Bestellung:
         return (f"Bestellung {self.bestellnummer} ({self.status}) für "
                 f"{self.kunde}: {len(self)} Position(en), "
                 f"{self.brutto_summe:.2f} € brutto")
-    
-    
+
+    def bezahlen(self, zahlungsmittel: Zahlungsmittel) -> str:
+        """Bezahlt eine abgeschlossene Bestellung mit dem angegebenen Zahlungsmittel."""
+        if self._status != "abgeschlossen":
+            raise BestellstatusError(
+                self.bestellnummer,
+                "Nur abgeschlossene Bestellungen können bezahlt werden",
+            )
+        beleg = zahlungsmittel.bezahlen(self.brutto_summe)
+        self._status = "bezahlt"
+        return beleg
 
         

@@ -22,6 +22,14 @@ class Kunde:
         self.name = name
         self.email = email
 
+    def als_dict(self):
+        return {
+            "typ": type(self).__name__,
+            "kundennummer": self.kundennummer,
+            "name": self.name,
+            "email": self.email,
+        }
+
     @property
     def kundennummer(self) -> int:
         """Gibt unveränderbare/nur lesbare Kundennummer zurück"""
@@ -93,6 +101,12 @@ class Privatkunde(Kunde):
         super().__init__(kundennummer, name, email)
         self.geburtsjahr = geburtsjahr
         self.stammkunde = stammkunde
+    
+    def als_dict(self):
+        return super().als_dict() | {
+            "geburtsjahr": self.geburtsjahr,
+            "stammkunde": self.stammkunde,
+        }
 
     @property
     def geburtsjahr(self) -> int:
@@ -142,17 +156,24 @@ class Geschaeftskunde(Kunde):
         self.ust_id = ust_id
         self.zahlungsziel_tage = zahlungsziel_tage
 
+    def als_dict(self):
+        return super().als_dict() | {
+            "firmenname" : self.firmenname,
+            "ust_id": self.ust_id,
+            "zahlungsziel_tage": self.zahlungsziel_tage,
+        }
+
     @property
     def firmenname(self) -> str:
         """Gibt den Firmennamen zurück"""
-        return self.name
+        return self._firmenname
 
     @firmenname.setter
     def firmenname(self, wert: str) -> None:
         """Setzt den Firmennamen, der nicht leer sein darf"""
         if not isinstance(wert, str) or not wert.strip():
             raise ValueError("Firmenname darf nicht leer sein")
-        self.name = wert.strip()
+        self._firmenname = wert.strip()
     
     @property
     def ust_id(self) -> str:
@@ -161,22 +182,28 @@ class Geschaeftskunde(Kunde):
 
     @ust_id.setter
     def ust_id(self, wert: str) -> None:
-        """Setzt die Umsatzsteuer-ID, der nicht leer sein darf"""
-        if not isinstance(wert, str) or not wert.strip():
-            raise ValueError("USt-ID darf nicht leer sein")
-        self._ust_id = wert.strip()
+        """Setzt die Umsatzsteuer-ID"""
+        if not self.ist_gueltige_ust_id(wert):
+            raise ValueError("Umsatzsteuer-ID muss mit 'DE' beginnen und danach 9 Ziffern enthalten")
+        self._ust_id = wert
+
+    @staticmethod
+    def ist_gueltige_ust_id(ust_id: str) -> bool:
+        """Entfernt Leerzeichen, wandelt in Großbuchstaben um und prüft, ob die Umsatzsteuer-ID mit 'DE' beginnt und danach 9 Ziffern enthält"""
+        ust_id = ust_id.strip().upper()
+        return isinstance(ust_id, str) and ust_id.startswith("DE") and ust_id[2:].isdigit() and len(ust_id) == 11
 
     @property
-    def zahlungsziehl_tage(self) -> int:
+    def zahlungsziel_tage(self) -> int:
         """Gibt das Zahlungsziel in Tagen zurück"""
         return self._zahlungsziehl_tage
 
-    @zahlungsziehl_tage.setter
+    @zahlungsziel_tage.setter
     def zahlungsziehl_tage(self, wert: int) -> None:
         """Prüft und setzt Zahlungsziel"""
         if not self.ist_gueltiges_zahlungsziel(wert):
             raise ValueError("Zahlungsziel muss zwischen 0 und 60 Tagen liegen")
-        self._zahlungsziehl_tage = wert
+        self._zahlungsziel_tage = wert
 
     @staticmethod
     def ist_gueltiges_zahlungsziel(zahlungsziel: int) -> bool:
@@ -205,6 +232,12 @@ class Verein(Kunde):
         super().__init__(kundennummer, name, email)
         self.registernummer = registernummer
         self.gemeinnuetzig = gemeinnuetzig
+
+    def als_dict(self):
+        return super().als_dict() | {
+            "registernummer": self.registernummer,
+            "gemeinnuetzig": self.gemeinnuetzig,
+        }    
 
     @property
     def registernummer(self) -> str:

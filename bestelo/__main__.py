@@ -1,13 +1,20 @@
 """Konsolen-Demo: python -m bestelo   → Person 5 (Abschnitt 5.5)"""
 
-
+import tempfile
 from pathlib import Path
 from bestelo.bestellungen import Bestellung
 from bestelo.kunden import Geschaeftskunde, Privatkunde, Verein
 from bestelo.produkte import Produkt
+from bestelo.repository import KundenRepository
+from bestelo.fehler import BesteloError
+from bestelo.rabatte import BesterRabett, KundenRabatt, Mengenrabatt
+from bestelo.warenkorb import Warenkorb
+from bestelo.zahlung import Kreditkarte, Rechnung
 
 """Pfad zur CSV-Datei"""
 CSV_PFAD = Path(__file__).parent / "daten" / "produkte.csv"
+
+
 
 
 def beleg_drucken(bestellung: Bestellung) -> None:
@@ -67,6 +74,41 @@ def main() -> None:
     """Kurze Zusammenfassung für Bestellung 2 ausgeben"""
     anzahl = len(bestellung2.positionen)
     print(f"Bestellung B-0002 (offen) für SV Mustersstadt: {anzahl} Position(en), 75.97 € brutto")
+
+    # Schmidt-IT_Bestellung per Rechnung bezahlen
+    print (bestellung1.bezahlen(Rechnung(zahlungsziel_tage=30)))
+
+    # Anna kauft 12x Mineralwasser mit BesterRabatt und zahlt per Kreditkarte
+    korb = Warenkorb()
+    korb.hinzufuegen(wasser, 12)
+    print(f"Warenkorb: {len(korb)} Produk(e), {korb.stueckzahl} Stück, {korb.netto:.2f} € netto")
+
+    regel = BesterRabatt([KundenRabatt() , Mengenrabatt()])
+    bestellung3 = korb.bestellen(kunde1, regel)
+    bestellung3.abschliessen()
+    beleg_drucken(bestellung3)
+
+    karte = Kreditkarte("Anna Müller", "4111 1111 1111 4242")
+    print(karte.bezahlen(bestellung3.brutto_summe))
+
+    # Nach Abschluss nicht mehr änderbar -> BesteloError abfangen
+    try:
+        bestellung3.hinzufuegen(wasser)
+    except BesteloError as fehler:
+        print(f"Fehler: {fehler}")           
+
+    with tempfile.TemporaryDirectory() as ordner:
+        pfad = Path(ordner) /"kunden.json"
+        repo = KundenRepository(pfad)
+        repo.hinzufuegen(kunde1)  
+        repo.hinzufuegen(kunde2)
+        repo.hinzufuegen(kunde3)
+        repo.sichern()
+
+        neu = KundenRepository(pfad)
+        anzahl = neu.laden()
+        print(anzahl, "Kunden gespeichert und wieder geladen")
+        print(repr(neu.holen(1002)))
 
 
 if __name__ == "__main__":
