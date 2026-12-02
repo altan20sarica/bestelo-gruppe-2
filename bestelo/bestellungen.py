@@ -160,13 +160,13 @@ class Bestellung:
         Bestellung._naechste_nummer += 1
 
 
-            @property
+    @property
     def stueckzahl(self) -> int:
         """Gesamtstückzahl über alle Positionen."""
         return sum(pos.menge for pos in self._positionen)
 
 
-            @property
+    @property
     def rabattsatz(self) -> float:
         """Aktueller Rabattsatz der Bestellung (aus der Rabattregel)."""
         return self._rabattregel.rabattsatz(self)
