@@ -1,3 +1,4 @@
+from bestelo.rabatte import Rabattregel, KundenRabatt
 """Bestellpositionen und Bestellungen.
 
 Klassen Bestellposition und Bestellung → Person 4 (Abschnitt 5.4)
@@ -144,8 +145,6 @@ class Bestellung:
         return beleg
 
 
-    ###
-    from bestelo.rabatte import Rabattregel, KundenRabatt
 
 class Bestellung:
     _naechste_nummer = 1
