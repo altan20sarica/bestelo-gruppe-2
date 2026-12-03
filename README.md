@@ -3,7 +3,7 @@
 > Allgemeines Shopsystem in Python · Programmieren 2 (BW220) · HWG Ludwigshafen
 > Die Aufgabenbeschreibung finden Sie auf OLAT.
 
-Ein Satz zum Projekt: Bestelo ist ein Bestellsystem in Python mit Konsolen-Demo und HTTP-API, welches das Sortiment aus einer CSV-Datei erhält. Die Fachklassen verwalten Privatkunden, Geschäftskunden und Vereine, berechnen Rabatte und Mehrwertsteuer und wickeln Bestellungen mit Warenkorb und Zahlung ab.
+Bestelo ist ein Bestellsystem in Python mit Konsolen-Demo und HTTP-API, welches das Sortiment aus einer CSV-Datei erhält. Die Fachklassen verwalten Privatkunden, Geschäftskunden und Vereine, berechnen Rabatte und Mehrwertsteuer und wickeln Bestellungen mit Warenkorb und Zahlung ab.
 
 
 
@@ -17,22 +17,20 @@ Ein Satz zum Projekt: Bestelo ist ein Bestellsystem in Python mit Konsolen-Demo 
 | Umutcan Yesil     | @Umutcanyesil     | 4      | Repository, Kundendatei, als_dict() und Konsolen-Demo |
 | Yunus Apaydin     | @yunus0280        | 1      | Rabattregeln und Einbindung in die Bestellung |
 
-(Teamleitung bitte markieren.)
 
 ## So starten Sie
 
 Im obersten Projektordner:
 
 ```bash
-python -m pip install pytest   # einmalig
 python -m pip install -r requirements.txt # einmalig
 python -m pytest               # alle Tests ausführen
-python -m bestelo              # Konsolen-Demo starten (in Phase 2 nicht erforderlich)
-uvicorn bestelo.api:app --reload
+python -m bestelo              # Konsolen-Demo starten 
+uvicorn bestelo.api:app --reload    #start der API
 ```
 
-Dann http://127.0.0.1:8000/docs im Browser öffnen
-Server mit STRG + C stoppen
+Dann http://127.0.0.1:8000/docs im Browser öffnen.
+Server mit STRG + C beenden.
 
 ## WEB-API
 
@@ -133,7 +131,7 @@ classDiagram
         +float netto_nach_rabatt
         +float mwst_betrag
         +float brutto_summe
-        +__init__(kunde)
+        +__init__(kunde, rabattregel=None)
         +hinzufuegen(produkt, menge)
         +abschliessen()
         +__len__() int
@@ -147,10 +145,99 @@ classDiagram
     Kunde "1" <-- "0..*" Bestellung : kunde
     Produkt "1" <-- "0..*" Bestellposition : produkt
     Bestellung "1" *-- "0..*" Bestellposition : positionen
+    Kunde : +als_dict() dict
+    Privatkunde : +als_dict() dict
+    Geschaeftskunde : +als_dict() dict
+    Verein : +als_dict() dict
+    Geschaeftskunde : +ist_gueltige_ust_id(ust_id) bool$
+    Geschaeftskunde : +ist_gueltiges_zahlungsziel(zahlungsziel) bool$
+    Verein : +ist_gueltige_registernummer(registernummer) bool$
+    Produkt : +__hash__() int
+    Produkt : +aus_csv(pfad) list$
+    Bestellung : -Rabattregel _rabattregel
+    Bestellung : +int stueckzahl
+    Bestellung : +float rabattsatz
+    Bestellung : +bezahlen(zahlungsmittel) str
 ```
 
-### Rabatt und Zahlung UML (noch auf person 1 warten)
+### Phase 2 Gesamtbild
+
 ```mermaid
+classDiagram
+    direction LR
+
+    class api {
+        <<Modul>>
+        +FastAPI app
+    }
+    class Warenkorb {
+        -dict _artikel
+        +hinzufuegen(produkt, menge)
+        +entfernen(produkt)
+        +bestellen(kunde, rabattregel=None) Bestellung
+    }
+    class Bestellung {
+        -Rabattregel _rabattregel
+        +int stueckzahl
+        +float rabattsatz
+        +bezahlen(zahlungsmittel) str
+    }
+    class Rabattregel {
+        <<abstract>>
+        +rabattsatz(bestellung) float*
+        +__str__() str
+    }
+    class MengenRabatt {
+        +int mindest_stueckzahl
+        +float satz
+    }
+    class BesterRabatt {
+        +list~Rabattregel~ regeln
+    }
+    class Zahlungsmittel {
+        <<Protocol>>
+        +gebuehr(betrag) float
+        +bezahlen(betrag) str
+    }
+    class Rechnung {
+        +int zahlungsziel_tage
+    }
+    class Kreditkarte {
+        +str karteninhaber
+        +str maskiert
+    }
+    class KundenRepository {
+        +hinzufuegen(kunde)
+        +holen(kundennummer) Kunde
+        +alle() list~Kunde~
+        +sichern()
+        +laden() int
+    }
+    class Sortiment {
+        +holen(artikelnummer) Produkt
+        +alle() list~Produkt~
+    }
+
+    api ..> Warenkorb
+    api --> KundenRepository : kunden
+    api --> Sortiment : sortiment
+
+    Warenkorb ..> Bestellung : erzeugt
+    Warenkorb --> "0..*" Produkt : enthaelt
+    Bestellung --> "1" Kunde : kunde
+    Bestellung --> "1" Rabattregel : verwendet
+    Bestellung ..> Zahlungsmittel : bezahlen()
+
+    Rabattregel <|-- KundenRabatt
+    Rabattregel <|-- MengenRabatt
+    Rabattregel <|-- BesterRabatt
+    BesterRabatt o-- "1..*" Rabattregel : regeln
+
+    Zahlungsmittel <|.. Rechnung
+    Zahlungsmittel <|.. Kreditkarte
+
+    KundenRepository o-- "0..*" Kunde : verwaltet
+    Sortiment o-- "0..*" Produkt : verwaltet
 ```
 
 
