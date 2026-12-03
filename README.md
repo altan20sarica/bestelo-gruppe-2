@@ -240,6 +240,26 @@ classDiagram
     Sortiment o-- "0..*" Produkt : verwaltet
 ```
 
+### Fehlerhierarchie
+
+```mermaid
+classDiagram
+    direction LR
+
+    Exception <|-- BesteloError
+    BesteloError <|-- KundeNichtGefundenError
+    BesteloError <|-- KundeExistiertBereitsError
+    BesteloError <|-- ProduktNichtGefundenError
+    BesteloError <|-- BestellstatusError
+    BesteloError <|-- WarenkorbLeerError
+    BesteloError <|-- ZahlungAbgelehntError
+    BesteloError <|-- DatenfehlerError
+
+    KundeNichtGefundenError : +int kundennummer
+    KundeExistiertBereitsError : +int kundennummer
+    ProduktNichtGefundenError : +str artikelnummer
+    BestellstatusError : +str bestellnummer
+    BestellstatusError : +str meldung
 
 
 ## Ideen für Phase 2
