@@ -7,7 +7,7 @@ from bestelo.kunden import Geschaeftskunde, Privatkunde, Verein
 from bestelo.produkte import Produkt
 from bestelo.repository import KundenRepository
 from bestelo.fehler import BesteloError
-from bestelo.rabatte import BesterRabett, KundenRabatt, Mengenrabatt
+from bestelo.rabatte import BesterRabatt, KundenRabatt, MengenRabatt
 from bestelo.warenkorb import Warenkorb
 from bestelo.zahlung import Kreditkarte, Rechnung
 
@@ -83,13 +83,13 @@ def main() -> None:
     korb.hinzufuegen(wasser, 12)
     print(f"Warenkorb: {len(korb)} Produk(e), {korb.stueckzahl} Stück, {korb.netto:.2f} € netto")
 
-    regel = BesterRabatt([KundenRabatt() , Mengenrabatt()])
+    regel = BesterRabatt(KundenRabatt(), MengenRabatt())
     bestellung3 = korb.bestellen(kunde1, regel)
     bestellung3.abschliessen()
     beleg_drucken(bestellung3)
 
     karte = Kreditkarte("Anna Müller", "4111 1111 1111 4242")
-    print(karte.bezahlen(bestellung3.brutto_summe))
+    print(bestellung3.bezahlen(karte))
 
     # Nach Abschluss nicht mehr änderbar -> BesteloError abfangen
     try:

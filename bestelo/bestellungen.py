@@ -3,6 +3,10 @@ from bestelo.rabatte import Rabattregel, KundenRabatt
 
 Klassen Bestellposition und Bestellung → Person 4 (Abschnitt 5.4)
 """
+from bestelo.fehler import BestellstatusError
+from bestelo.rabatte import KundenRabatt, Rabattregel
+from bestelo.zahlung import Zahlungsmittel
+
 class Bestellposition:
     def __init__ (self , produkt, menge = 1) -> None:
         """Erstellt eine Position mit Produkt und Menge"""        
@@ -50,13 +54,15 @@ class Bestellposition:
 class Bestellung:
     """eine Bestellung eines Kunden mit mehreren Positionen"""  
     _naechste_nummer = 1
-    def __init__ (self , kunde) -> None:
-        """Erstellt eine offene Bestellung für einen Kunden mit neuer Bestellnummer"""
+    
+    def __init__(self, kunde, rabattregel: Rabattregel | None = None) -> None:
+        """Erstellt eine offene Bestellung; ohne Angabe gilt der Kundenrabatt."""
         self._kunde = kunde
         self._positionen = []
         self._status = "offen"
+        self._rabattregel = rabattregel if rabattregel is not None else KundenRabatt()
         self._bestellnummer = f"B-{Bestellung._naechste_nummer:04d}"
-        Bestellung._naechste_nummer +=1
+        Bestellung._naechste_nummer += 1
 
     @property
     def bestellnummer(self) -> str:
@@ -78,10 +84,17 @@ class Bestellung:
         """Gibt eine Kopie der Positionsliste zurück"""
         return list(self._positionen)  # Kopie        
 
+    @property
+    def stueckzahl(self) -> int:
+        """Gesamtstückzahl über alle Positionen."""
+        return sum(pos.menge for pos in self._positionen)
+
     def hinzufuegen (self, produkt, menge = 1) -> None: 
        """Fügt ein Produkt hinzu oder erhöht die meng. Wirft Valueerror, wenn die Bestellung nicht mehr offen ist"""
        if self._status != "offen":
-           raise ValueError("Bestellung ist nicht mehr offen")
+           raise BestellstatusError(self.bestellnummer, "Bestellung ist nicht mehr offen")
+       if menge < 1:
+           raise ValueError("Menge muss mindestens 1 sein")
     
        for pos in self._positionen:
            if pos.produkt == produkt:
@@ -92,9 +105,11 @@ class Bestellung:
 
     def abschliessen (self) -> None: 
         """Schließt die Bestellung ab. Wirft ValueError aus wenn keine Poitionen vorhanden sind"""
-        if len(self.positionen) == 0:
-            raise ValueError("Bestellung hat keine position")
-        self._status ="abgeschlossen"   
+        if self._status != "offen":
+            return
+        if not self._positionen:
+            raise BestellstatusError(self.bestellnummer, "Bestellung hat keine Position")
+        self._status = "abgeschlossen"   
              
     def __len__(self) -> int: 
         """Gibt die Anzahl an Positionen zurück"""
@@ -104,6 +119,11 @@ class Bestellung:
     def netto_summe(self) -> float:
         """Summe der Nettopreise aller Positionen"""
         return round(sum(pos.netto for pos in self._positionen) , 2)
+
+    @property
+    def rabattsatz(self) -> float:
+        """Aktueller Rabattsatz der Bestellung (aus der Rabattregel)."""
+        return self._rabattregel.rabattsatz(self)
     
     @property
     def rabatt_betrag(self) -> float:
@@ -113,14 +133,13 @@ class Bestellung:
     @property
     def netto_nach_rabatt(self) -> float:
         """Netto summe abzüglich Rabatt"""
-        return round(self.netto_summe - self.rabatt_betrag , 2)
+        return round(self.netto_summe - self.rabatt_betrag, 2)
     
     @property
     def mwst_betrag(self) -> float:
-        """Mehrwersteuer aller Positionen, reduziert um den Rabattsatz"""
-        # Summe der MwSt aller Positionen multipliziert mit (1 - Rabattsatz)
+        """Mehrwertsteuer aller Positionen, reduziert um den Rabattsatz."""
         mwst_roh = sum(pos.mwst for pos in self.positionen)
-        return round(mwst_roh * (1 - self.kunde.rabattsatz()), 2)
+        return round(mwst_roh * (1 - self.rabattsatz), 2)
     
     @property
     def brutto_summe(self) -> float:
@@ -128,13 +147,13 @@ class Bestellung:
         return round(self.netto_nach_rabatt + self.mwst_betrag, 2)       
 
     def __str__(self) -> str:
-        """Gibt die Bestellung als Text zurück"""
+        """Gibt Zusammenfassung für die Bestellung zurück"""
         return (f"Bestellung {self.bestellnummer} ({self.status}) für "
                 f"{self.kunde}: {len(self)} Position(en), "
                 f"{self.brutto_summe:.2f} € brutto")
     
     def bezahlen(self, zahlungsmittel: Zahlungsmittel) -> str:
-        """Bezahlt eine abgeschlossene Bestellung mit dem angegebenen Zahlungsmittel."""
+        """Bezahlt eine abgeschlossene Bestellung und gibt den Beleg zurück."""
         if self._status != "abgeschlossen":
             raise BestellstatusError(
                 self.bestellnummer,
@@ -143,45 +162,3 @@ class Bestellung:
         beleg = zahlungsmittel.bezahlen(self.brutto_summe)
         self._status = "bezahlt"
         return beleg
-
-
-
-class Bestellung:
-    _naechste_nummer = 1
-
-    def __init__(self, kunde, rabattregel: Rabattregel | None = None) -> None:
-        """Erstellt eine offene Bestellung; ohne Angabe gilt der Kundenrabatt."""
-        self._kunde = kunde
-        self._positionen = []
-        self._status = "offen"
-        self._rabattregel = rabattregel if rabattregel is not None else KundenRabatt()
-        self._bestellnummer = f"B-{Bestellung._naechste_nummer:04d}"
-        Bestellung._naechste_nummer += 1
-
-
-    @property
-    def stueckzahl(self) -> int:
-        """Gesamtstückzahl über alle Positionen."""
-        return sum(pos.menge for pos in self._positionen)
-
-
-    @property
-    def rabattsatz(self) -> float:
-        """Aktueller Rabattsatz der Bestellung (aus der Rabattregel)."""
-        return self._rabattregel.rabattsatz(self)
-
-    @property
-    def rabatt_betrag(self) -> float:
-        """Rabatt in Euro."""
-        return round(self.netto_summe * self.rabattsatz, 2)
-
-    @property
-    def netto_nach_rabatt(self) -> float:
-        """Nettosumme abzüglich Rabatt."""
-        return round(self.netto_summe - self.rabatt_betrag, 2)
-
-    @property
-    def mwst_betrag(self) -> float:
-        """Mehrwertsteuer aller Positionen, reduziert um den Rabattsatz."""
-        mwst_roh = sum(pos.mwst for pos in self.positionen)
-        return round(mwst_roh * (1 - self.rabattsatz), 2) 

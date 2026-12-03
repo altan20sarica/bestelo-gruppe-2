@@ -69,7 +69,7 @@ class Warenkorb:
         
         if not self._artikel:
             raise WarenkorbLeerError() # Wirft einen Fehler, wenn der Warenkorb leer ist.
-        bestellung = Bestellung(kunde) # erstellt eine neue Bestellung für den angegebenen Kunden.
+        bestellung = Bestellung(kunde, rabattregel=rabattregel) # erstellt eine neue Bestellung für den angegebenen Kunden.
         
         for produkt, menge in self._artikel.items(): # iteriert über die Produkte und ihre Mengen im Warenkorb
             bestellung.hinzufuegen(produkt, menge) # fügt jedes Produkt mit der entsprechenden Menge zur Bestellung hinzu

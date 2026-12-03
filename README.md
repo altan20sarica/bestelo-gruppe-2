@@ -31,7 +31,7 @@ python -m bestelo              # Konsolen-Demo starten
 uvicorn bestelo.api:app --reload
 ```
 
-Dann http://127.0.0.1:8000/ im Browser öffnen
+Dann http://127.0.0.1:8000/docs im Browser öffnen
 Server mit STRG + C stoppen
 
 ## WEB-API
