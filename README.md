@@ -257,11 +257,26 @@ classDiagram
     BestellstatusError : +str meldung
 ```
 
-## Ideen für Phase 2
+## Kür – Eigenes Sortiment für Bürobedarf und Büroausstattung
 
-- Branche: Bürobedarf und Büroausstattung
-- Features: - Filter nach Kategorie und Preis 
-            - ### Lagerbestand anzeigen und bei einer Bestellung aktualisieren ###
-            - Bestellbestätigung ausgeben
+Die Büro-Demo lädt sechs Büroartikel aus `bestelo/daten/sortiment_buero.csv`. Das Sortiment reicht von Druckerpapier und Aktenordnern bis zu Maus und Tastatur. Über `Sortiment.aus_csv()` lädt die Demo die Artikel und zeigt Artikelnummer, Bezeichnung und Bruttopreis an.
 
-## KI- Log
+Starten Sie die Büro-Demo im Projektordner.
+
+```bash
+python -m bestelo.buero_demo
+```
+
+Die zugehörigen Tests prüfen das Büro-Sortiment sowie den Import einer separaten Test-CSV.
+
+```bash
+python -m pytest tests/test_buero_demo.py
+```
+
+## KI-Log
+
+### Eigenes Büro-Sortiment - Kür (ChatGPT)
+
+- Prompt-Idee: Ein Sortiment mit sechs Büroartikeln als CSV anlegen, in einer separaten Konsolen-Demo anzeigen und mit pytest testen
+- übernommen: Die Büroartikel-CSV, den Entwurf der Büro-Demo und zwei Tests für die Ausgabe und den CSV-Import
+- geändert: Die Demo an `Sortiment.aus_csv()` und die vorhandene Bruttopreisberechnung angebunden. Im zweiten Test den Artikelimport mit einer temporären CSV geprüft
