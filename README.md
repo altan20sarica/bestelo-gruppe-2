@@ -27,7 +27,7 @@ Im obersten Projektordner:
 python -m pip install pytest   # einmalig
 python -m pip install -r requirements.txt # einmalig
 python -m pytest               # alle Tests ausführen
-python -m bestelo              # Konsolen-Demo starten
+python -m bestelo              # Konsolen-Demo starten (in Phase 2 nicht erforderlich)
 uvicorn bestelo.api:app --reload
 ```
 
