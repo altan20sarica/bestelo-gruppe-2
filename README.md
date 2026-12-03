@@ -260,7 +260,7 @@ classDiagram
     ProduktNichtGefundenError : +str artikelnummer
     BestellstatusError : +str bestellnummer
     BestellstatusError : +str meldung
-
+```
 
 ## Ideen für Phase 2
 
