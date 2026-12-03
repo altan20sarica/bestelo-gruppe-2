@@ -47,120 +47,7 @@ Die API speichert neue Privatkunden in `bestelo/daten/kunden.json`.
 
 ## UML-Klassendiagramm
 
-```mermaid
-classDiagram
-    direction TB
-
-    class Kunde {
-        +int kundennummer
-        +str name
-        +str email
-        +__init__(kundennummer, name, email)
-        +ist_gueltige_email(email) bool$
-        +begruessung() str
-        +rabattsatz() float
-        +__str__() str
-        +__repr__() str
-        +__eq__(other) bool
-    }
-
-    class Privatkunde {
-        +int geburtsjahr
-        +bool stammkunde
-        +__init__(kundennummer, name, email, geburtsjahr, stammkunde)
-        +alter(stichjahr) int
-        +rabattsatz() float
-    }
-
-    class Geschaeftskunde {
-        +str firmenname
-        +str ust_id
-        +int zahlungsziel_tage
-        +__init__(kundennummer, name, email, firmenname, ust_id, zahlungsziel_tage)
-        +begruessung() str
-        +rabattsatz() float
-        +__str__() str
-    }
-
-    class Verein {
-        +str registernummer
-        +bool gemeinnuetzig
-        +__init__(kundennummer, name, email, registernummer, gemeinnuetzig)
-        +begruessung() str
-        +rabattsatz() float
-    }
-
-    class Produkt {
-        +tuple KATEGORIEN$
-        +tuple ERMAESSIGTE_KATEGORIEN$
-        +float MWST_ERMAESSIGT$
-        +float MWST_REGULAER$
-        +str artikelnummer
-        +str bezeichnung
-        +float nettopreis
-        +str kategorie
-        +float mwst_satz
-        +float bruttopreis
-        +__init__(artikelnummer, bezeichnung, nettopreis, kategorie)
-        +aus_csv_zeile(zeile) Produkt$
-        +aus_csv_datei(pfad) list$
-        +__str__() str
-        +__repr__() str
-        +__eq__(other) bool
-        +__lt__(other) bool
-    }
-
-    class Bestellposition {
-        +Produkt produkt
-        +int menge
-        +float netto
-        +float mwst
-        +float brutto
-        +__init__(produkt, menge)
-        +__str__() str
-    }
-
-    class Bestellung {
-        -int _naechste_nummer$
-        +str bestellnummer
-        +Kunde kunde
-        +str status
-        +list positionen
-        +float netto_summe
-        +float rabatt_betrag
-        +float netto_nach_rabatt
-        +float mwst_betrag
-        +float brutto_summe
-        +__init__(kunde, rabattregel=None)
-        +hinzufuegen(produkt, menge)
-        +abschliessen()
-        +__len__() int
-        +__str__() str
-    }
-
-    Kunde <|-- Privatkunde
-    Kunde <|-- Geschaeftskunde
-    Kunde <|-- Verein
-
-    Kunde "1" <-- "0..*" Bestellung : kunde
-    Produkt "1" <-- "0..*" Bestellposition : produkt
-    Bestellung "1" *-- "0..*" Bestellposition : positionen
-    Kunde : +als_dict() dict
-    Privatkunde : +als_dict() dict
-    Geschaeftskunde : +als_dict() dict
-    Verein : +als_dict() dict
-    Geschaeftskunde : +ist_gueltige_ust_id(ust_id) bool$
-    Geschaeftskunde : +ist_gueltiges_zahlungsziel(zahlungsziel) bool$
-    Verein : +ist_gueltige_registernummer(registernummer) bool$
-    Produkt : +__hash__() int
-    Produkt : +aus_csv(pfad) list$
-    Bestellung : -Rabattregel _rabattregel
-    Bestellung : +int stueckzahl
-    Bestellung : +float rabattsatz
-    Bestellung : +bezahlen(zahlungsmittel) str
-```
-
-### Phase 2 Gesamtbild
+### Bestelo Gesamtbild
 
 ```mermaid
 classDiagram
@@ -170,29 +57,130 @@ classDiagram
         <<Modul>>
         +FastAPI app
     }
-    class Warenkorb {
-        -dict _artikel
-        +hinzufuegen(produkt, menge)
-        +entfernen(produkt)
-        +bestellen(kunde, rabattregel=None) Bestellung
+    class BaseModel {
+        <<Pydantic>>
+    }
+    class PrivatkundeEingabe {
+        +int kundennummer
+        +str name
+        +str email
+        +int geburtsjahr
+        +bool stammkunde
+    }
+    class BestellungEingabe {
+        +int kundennummer
+        +list~PositionEingabe~ positionen
+    }
+    class PositionEingabe {
+        +str artikelnummer
+        +int menge
+    }
+
+    class Kunde {
+        +int kundennummer
+        +str name
+        +str email
+        +begruessung() str
+        +rabattsatz() float
+        +als_dict() dict
+    }
+    class Privatkunde {
+        +int geburtsjahr
+        +bool stammkunde
+        +alter(stichjahr) int
+        +rabattsatz() float
+        +als_dict() dict
+    }
+    class Geschaeftskunde {
+        +str firmenname
+        +str ust_id
+        +int zahlungsziel_tage
+        +rabattsatz() float
+        +als_dict() dict
+    }
+    class Verein {
+        +str registernummer
+        +bool gemeinnuetzig
+        +rabattsatz() float
+        +als_dict() dict
+    }
+    class Produkt {
+        +str artikelnummer
+        +str bezeichnung
+        +str kategorie
+        +float nettopreis
+        +float mwst_satz
+        +float bruttopreis
+        +aus_csv_zeile(zeile) Produkt$
+        +aus_csv_datei(pfad) list~Produkt~$
+        +__hash__() int
+    }
+    class Bestellposition {
+        +Produkt produkt
+        +int menge
+        +float netto
+        +float mwst
+        +float brutto
     }
     class Bestellung {
+        +str bestellnummer
+        +Kunde kunde
+        +str status
+        +list~Bestellposition~ positionen
         -Rabattregel _rabattregel
         +int stueckzahl
         +float rabattsatz
+        +float netto_summe
+        +float rabatt_betrag
+        +float netto_nach_rabatt
+        +float mwst_betrag
+        +float brutto_summe
+        +__init__(kunde, rabattregel=None)
+        +hinzufuegen(produkt, menge)
+        +abschliessen()
         +bezahlen(zahlungsmittel) str
     }
+    class Warenkorb {
+        +int stueckzahl
+        +float netto
+        +hinzufuegen(produkt, menge)
+        +entfernen(produkt)
+        +bestellen(kunde, rabattregel=None) Bestellung
+        +__len__() int
+        +__contains__(produkt) bool
+        +__iter__() Iterator
+    }
+    class KundenRepository {
+        +hinzufuegen(kunde)
+        +entfernen(kundennummer)
+        +holen(kundennummer) Kunde
+        +alle() list~Kunde~
+        +naechste_kundennummer() int
+        +sichern()
+        +laden() int
+    }
+    class Sortiment {
+        +aus_csv(pfad) Sortiment$
+        +holen(artikelnummer) Produkt
+        +alle() list~Produkt~
+    }
+
     class Rabattregel {
         <<abstract>>
         +rabattsatz(bestellung) float*
         +__str__() str
     }
+    class KundenRabatt {
+        +rabattsatz(bestellung) float
+    }
     class MengenRabatt {
         +int mindest_stueckzahl
         +float satz
+        +rabattsatz(bestellung) float
     }
     class BesterRabatt {
         +list~Rabattregel~ regeln
+        +rabattsatz(bestellung) float
     }
     class Zahlungsmittel {
         <<Protocol>>
@@ -200,44 +188,51 @@ classDiagram
         +bezahlen(betrag) str
     }
     class Rechnung {
+        +float HOECHSTBETRAG$
         +int zahlungsziel_tage
+        +gebuehr(betrag) float
+        +bezahlen(betrag) str
     }
     class Kreditkarte {
+        +float GEBUEHRENSATZ$
         +str karteninhaber
         +str maskiert
-    }
-    class KundenRepository {
-        +hinzufuegen(kunde)
-        +holen(kundennummer) Kunde
-        +alle() list~Kunde~
-        +sichern()
-        +laden() int
-    }
-    class Sortiment {
-        +holen(artikelnummer) Produkt
-        +alle() list~Produkt~
+        +gebuehr(betrag) float
+        +bezahlen(betrag) str
     }
 
+    api ..> PrivatkundeEingabe
+    api ..> BestellungEingabe
     api ..> Warenkorb
     api --> KundenRepository : kunden
     api --> Sortiment : sortiment
+    api --> "0..*" Bestellung : bestellungen
 
-    Warenkorb ..> Bestellung : erzeugt
+    BaseModel <|-- PrivatkundeEingabe
+    BaseModel <|-- BestellungEingabe
+    BaseModel <|-- PositionEingabe
+    BestellungEingabe --> "1..*" PositionEingabe : positionen
+
+    Kunde <|-- Privatkunde
+    Kunde <|-- Geschaeftskunde
+    Kunde <|-- Verein
+    KundenRepository o-- "0..*" Kunde : verwaltet
+    Sortiment o-- "0..*" Produkt : verwaltet
     Warenkorb --> "0..*" Produkt : enthaelt
+    Warenkorb ..> Bestellung : erzeugt
     Bestellung --> "1" Kunde : kunde
-    Bestellung --> "1" Rabattregel : verwendet
-    Bestellung ..> Zahlungsmittel : bezahlen()
+    Bestellung "1" *-- "0..*" Bestellposition : positionen
+    Bestellposition --> "1" Produkt : produkt
 
+    Bestellung --> "1" Rabattregel : verwendet
     Rabattregel <|-- KundenRabatt
     Rabattregel <|-- MengenRabatt
     Rabattregel <|-- BesterRabatt
-    BesterRabatt o-- "1..*" Rabattregel : regeln
+    Rabattregel "1..*" --o BesterRabatt : regeln
 
+    Bestellung ..> Zahlungsmittel : bezahlt mit
     Zahlungsmittel <|.. Rechnung
     Zahlungsmittel <|.. Kreditkarte
-
-    KundenRepository o-- "0..*" Kunde : verwaltet
-    Sortiment o-- "0..*" Produkt : verwaltet
 ```
 
 ### Fehlerhierarchie
