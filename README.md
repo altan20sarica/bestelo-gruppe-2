@@ -3,8 +3,7 @@
 > Allgemeines Shopsystem in Python · Programmieren 2 (BW220) · HWG Ludwigshafen
 > Die Aufgabenbeschreibung finden Sie auf OLAT.
 
-Bestelo ist ein Bestellsystem in Python mit Konsolen-Demo und HTTP-API, welches das Sortiment aus einer CSV-Datei erhält. Die Fachklassen verwalten Privatkunden, Geschäftskunden und Vereine, berechnen Rabatte und Mehrwertsteuer und wickeln Bestellungen mit Warenkorb und Zahlung ab.
-
+Bestelo ist ein Bestellsystem in Python mit Konsolen-Demo und HTTP-API. Es verwaltet verschiedene Kundentypen, berechnet Rabatte und Mehrwertsteuer und wickelt Bestellungen mit Warenkorb und Zahlung ab. In einer eigenen Büro-Demo zeigt Bestelo sechs Artikel für Bürobedarf und Büroausstattung aus einer separaten CSV-Datei.
 
 
 ## Team
@@ -30,7 +29,7 @@ uvicorn bestelo.api:app --reload    #start der API
 ```
 
 Dann http://127.0.0.1:8000/docs im Browser öffnen.
-Server mit STRG + C beenden.
+Server mit STRG + C im Terminal beenden.
 
 ## WEB-API
 
