@@ -128,7 +128,7 @@ class Bestellung:
     @property
     def rabatt_betrag(self) -> float:
         """Rabatt in Euro"""
-        return round(self.netto_summe * self.kunde.rabattsatz(), 2)
+        return round(self.netto_summe * self.rabattsatz(), 2)
     
     @property
     def netto_nach_rabatt(self) -> float:
