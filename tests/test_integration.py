@@ -10,7 +10,7 @@ def test_demo_phase2(capsys: pytest.CaptureFixture[str]) -> None:
     main()
     ausgabe = capsys.readouterr().out
     
-    assert "79.66 € fällig in 30 Tagen" in ausgabe
+    assert "Rechnung über 79.66 €, zahlbar innerhalb von 30 Tagen" in ausgabe
     assert "102.82 €" in ausgabe
     assert "Kreditkarte **** 4242: 104.36 € belastet" in ausgabe
     assert "3 Kunden gespeichert und wieder geladen" in ausgabe

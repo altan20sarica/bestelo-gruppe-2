@@ -15,7 +15,7 @@ def _anna() -> Privatkunde:
 
 def _wasser() -> Produkt:
     """Mineralwasser: 7,50 € netto, Getränke, 19 %."""
-    return Produkt("P-100001", "Mineralwasser", 7.50, "Getränke")
+    return Produkt("P-1002", "Mineralwasser", 7.50, "Getränke")
 
 
 def test_rabattregel_ist_abstrakt():

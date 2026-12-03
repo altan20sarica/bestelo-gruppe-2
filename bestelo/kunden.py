@@ -196,10 +196,10 @@ class Geschaeftskunde(Kunde):
     @property
     def zahlungsziel_tage(self) -> int:
         """Gibt das Zahlungsziel in Tagen zurück"""
-        return self._zahlungsziehl_tage
+        return self._zahlungsziel_tage
 
     @zahlungsziel_tage.setter
-    def zahlungsziehl_tage(self, wert: int) -> None:
+    def zahlungsziel_tage(self, wert: int) -> None:
         """Prüft und setzt Zahlungsziel"""
         if not self.ist_gueltiges_zahlungsziel(wert):
             raise ValueError("Zahlungsziel muss zwischen 0 und 60 Tagen liegen")
@@ -212,7 +212,7 @@ class Geschaeftskunde(Kunde):
 
     def begruessung(self) -> str:
         """Begrüßt Geschäftskunden mit Firmenname"""
-        return f"Sehr geehrte Damen und Herren der {self.name},"
+        return f"Sehr geehrte Damen und Herren der {self.firmenname},"
 
     def rabattsatz(self) -> float:
         """Gibt für Geschäftskunden 3 Prozent Rabatt zurück,
@@ -273,7 +273,7 @@ class Verein(Kunde):
           für keine gemeinnützigen Vereine 0 Prozent"""
         if self.gemeinnuetzig:
             return 0.05
-        return 0.02
+        return 0.0
 
     def begruessung(self) -> str:
         """Begrüßt den Vereinsvorstand mit Vereinsnamen"""

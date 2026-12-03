@@ -1,5 +1,6 @@
 from pathlib import Path 
 import json
+from tempfile import TemporaryDirectory
 from bestelo.kunden import Privatkunde, Geschaeftskunde, Verein
 from bestelo.fehler import DatenfehlerError, KundeNichtGefundenError,KundeExistiertBereitsError,ProduktNichtGefundenError
 from bestelo.produkte import Produkt
@@ -52,10 +53,22 @@ class KundenRepository:
     def __contains__(self, kundennummer):
         return kundennummer in self._kunden
 
-    def sichern(self):
+    def entfernen(self, kundennummer: int) -> None:
+        """Entfernt einen Kunden aus dem Repository im Speicher."""
+        try:
+            del self._kunden[kundennummer]
+        except KeyError as fehler:
+            raise KundeNichtGefundenError(kundennummer) from fehler
+
+    def sichern(self) -> None:
+        """Ersetzt die Kundendatei erst nach vollständigem Schreiben."""
         daten = [kunde.als_dict() for kunde in self.alle()]
-        with open(self._pfad, "w", encoding="utf-8") as datei:
-            json.dump(daten, datei, ensure_ascii=False, indent=2) 
+        with TemporaryDirectory(dir=self._pfad.parent) as ordner:
+            temporaerer_pfad = Path(ordner) / self._pfad.name
+            temporaerer_pfad.write_text(
+                json.dumps(daten, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            temporaerer_pfad.replace(self._pfad)
     
     def laden(self) ->int:
         if not self._pfad.exists():

@@ -25,5 +25,4 @@ def test_doppelter_kunde(tmp_path) ->None:
     anna = Privatkunde(1001, "Anna Müller", "anna@example.com", 1995)
     repo.hinzufuegen(anna)
     with pytest.raises(KundeExistiertBereitsError):
-        KundenRepository.hinzufuegen(anna)
-
+        repo.hinzufuegen(anna)
